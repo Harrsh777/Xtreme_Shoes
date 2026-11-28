@@ -43,110 +43,267 @@ export function AuthModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-md bg-neutral-950 text-white rounded-3xl border border-neutral-800 shadow-2xl p-6 sm:p-8 overflow-hidden">
-        {/* Glow */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Top-Right Dismiss Cross */}
+    <div
+      role="dialog"
+      aria-modal="true"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 1000,
+        display: "grid",
+        placeItems: "center",
+        padding: "16px",
+      }}
+    >
+      <div className="scrim on" onClick={closeAuthModal} aria-hidden="true" />
+      <div
+        style={{
+          position: "relative",
+          zIndex: 1001,
+          background: "var(--ink, #16213D)",
+          color: "#fff",
+          borderRadius: "24px",
+          padding: "32px 28px",
+          maxWidth: "460px",
+          width: "100%",
+          boxShadow: "0 24px 60px rgba(0,0,0,0.5)",
+          border: "1px solid rgba(201, 154, 91, 0.3)",
+        }}
+      >
+        {/* Dismiss Cross */}
         <button
           onClick={closeAuthModal}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white flex items-center justify-center transition"
+          className="icon-btn"
+          style={{
+            position: "absolute",
+            top: "16px",
+            right: "16px",
+            color: "#fff",
+            background: "rgba(255,255,255,0.08)",
+          }}
           aria-label="Close"
         >
           <X className="w-4 h-4" />
         </button>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/20 text-amber-400 text-xs font-bold uppercase tracking-wider mb-2.5">
+        <form onSubmit={handleSubmit}>
+          <div style={{ marginBottom: "20px" }}>
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "4px 10px",
+                borderRadius: "999px",
+                background: "rgba(201, 154, 91, 0.2)",
+                color: "var(--kraft-l, #DDB987)",
+                fontSize: "12px",
+                fontWeight: 600,
+                marginBottom: "12px",
+              }}
+            >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Customer Verification</span>
             </div>
 
-            <h3 className="text-2xl font-black uppercase tracking-tight text-white leading-tight">
-              Sign Up To Continue
+            <h3
+              className="display"
+              style={{
+                fontSize: "36px",
+                margin: "0 0 6px",
+                letterSpacing: "-0.01em",
+                lineHeight: 1,
+              }}
+            >
+              Sign up to continue
             </h3>
 
-            <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
-              {authModalReason || "Create your profile in 10 seconds to add items to your cart, save to wishlist, and track orders."}
+            <p style={{ margin: 0, fontSize: "14px", color: "var(--tissue, #EDEEEA)", opacity: 0.85 }}>
+              {authModalReason ||
+                "Quick 10-second sign up with name, email and phone to add items to your cart, save to wishlist, and track orders."}
             </p>
           </div>
 
           {error && (
-            <div className="text-xs text-rose-400 bg-rose-500/10 p-2.5 rounded-xl border border-rose-500/20 font-medium">
+            <div
+              style={{
+                background: "rgba(224, 57, 43, 0.2)",
+                border: "1px solid var(--tag, #E0392B)",
+                color: "#ffc2bd",
+                padding: "10px 14px",
+                borderRadius: "10px",
+                fontSize: "13px",
+                marginBottom: "16px",
+              }}
+            >
               {error}
             </div>
           )}
 
-          <div className="space-y-3.5">
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
             <div>
-              <label className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">
-                Your Full Name
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                  marginBottom: "4px",
+                  color: "var(--kraft-l, #DDB987)",
+                }}
+              >
+                Full Name
               </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <div style={{ position: "relative" }}>
+                <User
+                  className="w-4 h-4"
+                  style={{
+                    position: "absolute",
+                    left: "14px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    color: "var(--muted)",
+                  }}
+                />
                 <input
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Harsh Srivastava"
-                  className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  placeholder="e.g. Rahul Sharma"
                   required
+                  style={{
+                    width: "100%",
+                    padding: "12px 14px 12px 42px",
+                    borderRadius: "12px",
+                    border: "1px solid rgba(255,255,255,0.15)",
+                    background: "rgba(255,255,255,0.06)",
+                    color: "#fff",
+                    fontSize: "15px",
+                    outline: "none",
+                  }}
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                  marginBottom: "4px",
+                  color: "var(--kraft-l, #DDB987)",
+                }}
+              >
                 Email Address
               </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <div style={{ position: "relative" }}>
+                <Mail
+                  className="w-4 h-4"
+                  style={{
+                    position: "absolute",
+                    left: "14px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    color: "var(--muted)",
+                  }}
+                />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@gmail.com"
-                  className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  placeholder="rahul@example.com"
                   required
+                  style={{
+                    width: "100%",
+                    padding: "12px 14px 12px 42px",
+                    borderRadius: "12px",
+                    border: "1px solid rgba(255,255,255,0.15)",
+                    background: "rgba(255,255,255,0.06)",
+                    color: "#fff",
+                    fontSize: "15px",
+                    outline: "none",
+                  }}
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">
-                Mobile Number (For Delivery & WhatsApp)
+              <label
+                style={{
+                  display: "block",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                  marginBottom: "4px",
+                  color: "var(--kraft-l, #DDB987)",
+                }}
+              >
+                Mobile Number
               </label>
-              <div className="relative">
-                <Phone className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <div style={{ position: "relative" }}>
+                <Phone
+                  className="w-4 h-4"
+                  style={{
+                    position: "absolute",
+                    left: "14px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    color: "var(--muted)",
+                  }}
+                />
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="98765 43210"
-                  className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
                   required
+                  style={{
+                    width: "100%",
+                    padding: "12px 14px 12px 42px",
+                    borderRadius: "12px",
+                    border: "1px solid rgba(255,255,255,0.15)",
+                    background: "rgba(255,255,255,0.06)",
+                    color: "#fff",
+                    fontSize: "15px",
+                    outline: "none",
+                  }}
                 />
               </div>
             </div>
           </div>
 
-          <div className="pt-1">
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-neutral-950 font-black rounded-xl transition flex items-center justify-center gap-2 text-sm shadow-lg shadow-amber-500/20 uppercase tracking-wider"
-            >
-              <span>{loading ? "Creating Account..." : "Create Account & Proceed"}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn light block"
+            style={{
+              marginTop: "22px",
+              width: "100%",
+              fontWeight: 700,
+            }}
+          >
+            {loading ? "Creating Account..." : "Continue to Store"}
+            <ArrowRight className="w-4 h-4 ml-1 inline" />
+          </button>
 
-          <div className="flex items-center justify-center gap-1.5 text-[10px] text-neutral-500">
-            <ShieldCheck className="w-3.5 h-3.5 text-neutral-400" />
-            <span>Instant access • No password needed • 100% Secure</span>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "6px",
+              marginTop: "14px",
+              fontSize: "12px",
+              color: "rgba(255,255,255,0.6)",
+            }}
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Instant access • No password or OTP needed</span>
           </div>
         </form>
       </div>

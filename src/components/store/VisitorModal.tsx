@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, Sparkles, CheckCircle, ArrowRight, ShieldCheck } from "lucide-react";
+import { X, Sparkles, CheckCircle, ArrowRight, ShieldCheck, User, Mail, Phone } from "lucide-react";
 
 export function VisitorModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -33,7 +33,7 @@ export function VisitorModal() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email && !phone && !name) {
-      setError("Please provide at least your email or phone number.");
+      setError("Please provide your name, email, or mobile number.");
       return;
     }
 
@@ -60,7 +60,7 @@ export function VisitorModal() {
       localStorage.setItem("xtreme_visitor_modal_dismissed", "true");
       setTimeout(() => {
         setIsOpen(false);
-      }, 3500);
+      }, 3000);
     } catch {
       // Graceful fallback to client storage so no lead is ever lost
       const existing = JSON.parse(localStorage.getItem("xtreme_local_leads") || "[]");
@@ -76,7 +76,7 @@ export function VisitorModal() {
       localStorage.setItem("xtreme_visitor_modal_dismissed", "true");
       setTimeout(() => {
         setIsOpen(false);
-      }, 3500);
+      }, 3000);
     } finally {
       setSubmitting(false);
     }
@@ -85,107 +85,290 @@ export function VisitorModal() {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-md bg-neutral-950 text-white rounded-3xl border border-neutral-800 shadow-2xl p-6 sm:p-8 overflow-hidden">
-        {/* Ambient Glow */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Top Right Close Button */}
+    <div
+      role="dialog"
+      aria-modal="true"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 1000,
+        display: "grid",
+        placeItems: "center",
+        padding: "16px",
+      }}
+    >
+      <div className="scrim on" onClick={handleClose} aria-hidden="true" />
+      <div
+        style={{
+          position: "relative",
+          zIndex: 1001,
+          background: "var(--ink, #16213D)",
+          color: "#fff",
+          borderRadius: "24px",
+          padding: "32px 28px",
+          maxWidth: "460px",
+          width: "100%",
+          boxShadow: "0 24px 60px rgba(0,0,0,0.5)",
+          border: "1px solid rgba(201, 154, 91, 0.3)",
+        }}
+      >
+        {/* Top-Right Close Button */}
         <button
           onClick={handleClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white flex items-center justify-center transition"
-          aria-label="Close modal"
+          className="icon-btn"
+          style={{
+            position: "absolute",
+            top: "16px",
+            right: "16px",
+            color: "#fff",
+            background: "rgba(255,255,255,0.08)",
+          }}
+          aria-label="Close"
         >
           <X className="w-4 h-4" />
         </button>
 
         {submitted ? (
-          <div className="py-8 text-center space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto">
+          <div style={{ textAlign: "center", padding: "24px 0" }}>
+            <div
+              style={{
+                width: "56px",
+                height: "56px",
+                borderRadius: "50%",
+                background: "rgba(31, 122, 77, 0.2)",
+                color: "var(--ok, #1F7A4D)",
+                display: "grid",
+                placeItems: "center",
+                margin: "0 auto 16px",
+              }}
+            >
               <CheckCircle className="w-8 h-8" />
             </div>
-            <h3 className="text-2xl font-black uppercase text-white tracking-tight">
-              Welcome to Xtreme Club!
+            <h3
+              className="display"
+              style={{ fontSize: "32px", margin: "0 0 8px", lineHeight: 1 }}
+            >
+              Welcome to Xtreme Shoes!
             </h3>
-            <p className="text-sm text-neutral-400 max-w-xs mx-auto">
-              We&apos;ve sent your exclusive 10% coupon code <span className="text-amber-400 font-bold">XTREME10</span> to your details.
+            <p style={{ color: "var(--tissue, #EDEEEA)", opacity: 0.85, fontSize: "14px", margin: 0 }}>
+              Use coupon code <b>XTREME10</b> for flat 10% off your first pair.
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Header */}
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/20 text-amber-400 text-xs font-bold uppercase tracking-wider mb-3">
+          <form onSubmit={handleSubmit}>
+            <div style={{ marginBottom: "20px" }}>
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "4px 10px",
+                  borderRadius: "999px",
+                  background: "rgba(201, 154, 91, 0.2)",
+                  color: "var(--kraft-l, #DDB987)",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  marginBottom: "12px",
+                }}
+              >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Special Visitor Offer</span>
+                <span>Special Welcome Offer</span>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white leading-tight">
-                Get <span className="text-amber-400">10% OFF</span> Your First Pair
+
+              <h3
+                className="display"
+                style={{
+                  fontSize: "36px",
+                  margin: "0 0 6px",
+                  letterSpacing: "-0.01em",
+                  lineHeight: 1,
+                }}
+              >
+                Get 10% Off Your First Order
               </h3>
-              <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
-                Join our VIP footwear alert list for secret drops, clearance sales, and immediate coupon access. (Optional)
+
+              <p style={{ margin: 0, fontSize: "14px", color: "var(--tissue, #EDEEEA)", opacity: 0.85 }}>
+                Enter your details to receive private sale drops, stock alerts, and coupon <b>XTREME10</b>.
               </p>
             </div>
 
-            {error && <div className="text-xs text-rose-400 bg-rose-500/10 p-2.5 rounded-xl border border-rose-500/20">{error}</div>}
+            {error && (
+              <div
+                style={{
+                  background: "rgba(224, 57, 43, 0.2)",
+                  border: "1px solid var(--tag, #E0392B)",
+                  color: "#ffc2bd",
+                  padding: "10px 14px",
+                  borderRadius: "10px",
+                  fontSize: "13px",
+                  marginBottom: "16px",
+                }}
+              >
+                {error}
+              </div>
+            )}
 
-            {/* Inputs */}
-            <div className="space-y-3">
+            <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
               <div>
-                <label className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">
-                  Full Name (Optional)
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.05em",
+                    marginBottom: "4px",
+                    color: "var(--kraft-l, #DDB987)",
+                  }}
+                >
+                  Your Name
                 </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Rahul Sharma"
-                  className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
-                />
+                <div style={{ position: "relative" }}>
+                  <User
+                    className="w-4 h-4"
+                    style={{
+                      position: "absolute",
+                      left: "14px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      color: "var(--muted)",
+                    }}
+                  />
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Rahul Sharma"
+                    style={{
+                      width: "100%",
+                      padding: "12px 14px 12px 42px",
+                      borderRadius: "12px",
+                      border: "1px solid rgba(255,255,255,0.15)",
+                      background: "rgba(255,255,255,0.06)",
+                      color: "#fff",
+                      fontSize: "15px",
+                      outline: "none",
+                    }}
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.05em",
+                    marginBottom: "4px",
+                    color: "var(--kraft-l, #DDB987)",
+                  }}
+                >
                   Email Address
                 </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
-                />
+                <div style={{ position: "relative" }}>
+                  <Mail
+                    className="w-4 h-4"
+                    style={{
+                      position: "absolute",
+                      left: "14px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      color: "var(--muted)",
+                    }}
+                  />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="rahul@example.com"
+                    style={{
+                      width: "100%",
+                      padding: "12px 14px 12px 42px",
+                      borderRadius: "12px",
+                      border: "1px solid rgba(255,255,255,0.15)",
+                      background: "rgba(255,255,255,0.06)",
+                      color: "#fff",
+                      fontSize: "15px",
+                      outline: "none",
+                    }}
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block mb-1">
-                  Mobile Number (WhatsApp Updates)
+                <label
+                  style={{
+                    display: "block",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.05em",
+                    marginBottom: "4px",
+                    color: "var(--kraft-l, #DDB987)",
+                  }}
+                >
+                  Mobile Number
                 </label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98765 43210"
-                  className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
-                />
+                <div style={{ position: "relative" }}>
+                  <Phone
+                    className="w-4 h-4"
+                    style={{
+                      position: "absolute",
+                      left: "14px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      color: "var(--muted)",
+                    }}
+                  />
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="98765 43210"
+                    style={{
+                      width: "100%",
+                      padding: "12px 14px 12px 42px",
+                      borderRadius: "12px",
+                      border: "1px solid rgba(255,255,255,0.15)",
+                      background: "rgba(255,255,255,0.06)",
+                      color: "#fff",
+                      fontSize: "15px",
+                      outline: "none",
+                    }}
+                  />
+                </div>
               </div>
             </div>
 
-            {/* Submit CTA */}
-            <div className="pt-1">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full py-3.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-neutral-950 font-black rounded-xl transition flex items-center justify-center gap-2 text-sm shadow-lg shadow-amber-500/20 uppercase tracking-wider"
-              >
-                <span>{submitting ? "Saving..." : "Claim My 10% Discount"}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="btn light block"
+              style={{
+                marginTop: "22px",
+                width: "100%",
+                fontWeight: 700,
+              }}
+            >
+              {submitting ? "Saving..." : "Unlock 10% Discount"}
+              <ArrowRight className="w-4 h-4 ml-1 inline" />
+            </button>
 
-            <div className="flex items-center justify-center gap-1.5 text-[10px] text-neutral-500">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>We never spam. Safe, encrypted, and unsubscribe anytime.</span>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "6px",
+                marginTop: "14px",
+                fontSize: "12px",
+                color: "rgba(255,255,255,0.6)",
+              }}
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span>We never spam • Stored securely under Admin Visitors</span>
             </div>
           </form>
         )}

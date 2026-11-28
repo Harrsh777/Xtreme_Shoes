@@ -1,257 +1,229 @@
 "use client";
 
-import { useState } from "react";
-import { X, Trash2, Plus, Minus, ArrowRight, Tag } from "lucide-react";
-import { CartItem } from "@/types";
-import { formatINR } from "@/lib/money";
+import React, { useEffect } from "react";
+import Link from "next/link";
+import { useStore } from "@/context/StoreContext";
+import { getProductBySlug, getImageUrl, formatINR, SIZES } from "@/data/mock-products";
 
-interface CartDrawerProps {
-  isOpen: boolean;
-  onClose: () => void;
-  items: CartItem[];
-  onUpdateQty: (variantId: string, delta: number) => void;
-  onRemoveItem: (variantId: string) => void;
-}
+export function CartDrawer() {
+  const {
+    isCartOpen,
+    closeCart,
+    cart,
+    updateQty,
+    removeFromCart,
+    cartTotals,
+  } = useStore();
 
-export function CartDrawer({
-  isOpen,
-  onClose,
-  items,
-  onUpdateQty,
-  onRemoveItem,
-}: CartDrawerProps) {
-  const [couponCode, setCouponCode] = useState("");
-  const [couponApplied, setCouponApplied] = useState(false);
-  const [couponError, setCouponError] = useState("");
+  // Close on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isCartOpen) {
+        closeCart();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isCartOpen, closeCart]);
 
-  if (!isOpen) return null;
-
-  const subtotalPaise = items.reduce(
-    (sum, item) => sum + item.unitPricePaise * item.quantity,
-    0
-  );
-
-  // Free shipping threshold: ₹999 = 99900 paise
-  const freeShippingThreshold = 99900;
-  const isFreeShipping = subtotalPaise >= freeShippingThreshold || items.length === 0;
-  const amountNeededForFreeShipping = Math.max(0, freeShippingThreshold - subtotalPaise);
-  const shippingPaise = isFreeShipping ? 0 : 9900; // Flat ₹99
-
-  // Coupon discount: 10% if code is XTREME10
-  const couponDiscountPaise = couponApplied ? Math.floor(subtotalPaise * 0.1) : 0;
-  const grandTotalPaise = subtotalPaise - couponDiscountPaise + shippingPaise;
-
-  const handleApplyCoupon = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (couponCode.trim().toUpperCase() === "XTREME10") {
-      setCouponApplied(true);
-      setCouponError("");
+  // Lock body scroll when open
+  useEffect(() => {
+    if (isCartOpen) {
+      document.body.style.overflow = "hidden";
     } else {
-      setCouponError("Invalid coupon code. Try XTREME10");
+      document.body.style.overflow = "";
     }
-  };
+  }, [isCartOpen]);
+
+  if (!isCartOpen) return null;
+
+  let totalMrp = 0;
+  cart.forEach((it) => {
+    const p = getProductBySlug(it.slug);
+    if (p) totalMrp += p.mrp * it.qty;
+  });
+  const totalSavings = totalMrp - cartTotals.sub + cartTotals.couponDiscount;
+  const deliveryPercent = Math.min(100, ((cartTotals.sub - cartTotals.couponDiscount) / 999) * 100);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-neutral-950/60 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-      />
-
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between">
-          {/* Drawer Header */}
-          <div className="p-6 border-b border-neutral-200 flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-black uppercase tracking-tight text-neutral-900">
-                Your Shopping Bag
-              </h2>
-              <span className="text-xs text-neutral-500 font-medium">
-                {items.length} {items.length === 1 ? "item" : "items"} selected
-              </span>
-            </div>
-            <button
-              onClick={onClose}
-              className="p-2 text-neutral-400 hover:text-black rounded-full hover:bg-neutral-100 transition"
+    <>
+      <div className="scrim on" onClick={closeCart} aria-hidden="true" />
+      <aside
+        className="drawer on"
+        aria-label="Your bag"
+        aria-hidden="false"
+        role="dialog"
+      >
+        <div className="drawer-head">
+          <h2>Your bag ({cartTotals.count})</h2>
+          <button
+            className="icon-btn"
+            onClick={closeCart}
+            aria-label="Close bag"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
             >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
 
-          {/* Free Shipping Progress */}
-          <div className="bg-neutral-50 px-6 py-3 border-b border-neutral-200">
-            {isFreeShipping ? (
-              <div className="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
-                <span>🎉 Congratulations! You unlocked FREE Express Shipping!</span>
+        {cart.length > 0 ? (
+          <>
+            <div className="ship-bar">
+              {cartTotals.thresholdRemaining > 0 ? (
+                <span>
+                  Add <b>{formatINR(cartTotals.thresholdRemaining)}</b> more for free delivery
+                </span>
+              ) : (
+                <span>
+                  <b>Free delivery</b> unlocked on this order!
+                </span>
+              )}
+              <div className="track">
+                <div
+                  className="fill"
+                  style={{ width: `${deliveryPercent}%` }}
+                />
               </div>
-            ) : (
-              <div>
-                <div className="text-xs font-semibold text-neutral-700 flex justify-between">
-                  <span>Add {formatINR(amountNeededForFreeShipping)} more for FREE Shipping</span>
-                  <span className="font-bold">{Math.round((subtotalPaise / freeShippingThreshold) * 100)}%</span>
-                </div>
-                <div className="w-full h-1.5 bg-neutral-200 rounded-full mt-1.5 overflow-hidden">
-                  <div
-                    className="h-full bg-amber-500 rounded-full transition-all duration-300"
-                    style={{ width: `${Math.min(100, (subtotalPaise / freeShippingThreshold) * 100)}%` }}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
+            </div>
 
-          {/* Cart Item List */}
-          <div className="flex-1 overflow-y-auto p-6 divide-y divide-neutral-100">
-            {items.length === 0 ? (
-              <div className="text-center py-16 space-y-4">
-                <div className="w-16 h-16 rounded-3xl bg-neutral-100 text-neutral-400 flex items-center justify-center mx-auto text-2xl">
-                  👟
-                </div>
-                <h3 className="font-bold text-neutral-800">Your bag is empty</h3>
-                <p className="text-xs text-neutral-400 max-w-xs mx-auto">
-                  Explore our premium footwear collection and add your favorite pairs.
-                </p>
-                <button
-                  onClick={onClose}
-                  className="px-6 py-2.5 bg-black text-white text-xs font-bold rounded-2xl"
-                >
-                  Start Shopping
-                </button>
-              </div>
-            ) : (
-              items.map((item) => (
-                <div key={item.variantId} className="py-4 flex gap-4">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="w-20 h-20 object-cover rounded-2xl bg-neutral-100 shrink-0 border border-neutral-200"
-                  />
-                  <div className="flex-1 flex flex-col justify-between">
+            <div className="drawer-items">
+              {cart.map((item, idx) => {
+                const prod = getProductBySlug(item.slug);
+                if (!prod) return null;
+                const colorway = prod.colors[item.ci] || prod.colors[0];
+                const imgUrl = getImageUrl(colorway.imgs[0], 240);
+                const pSizes = (prod.sizes || SIZES) as readonly number[];
+                const sizeIndex = pSizes.indexOf(item.size);
+                const maxStock = sizeIndex > -1 ? prod.stock[sizeIndex] : 5;
+
+                return (
+                  <div key={`${item.slug}-${item.ci}-${item.size}-${idx}`} className="line-item">
+                    <Link
+                      href={`/p/${prod.slug}`}
+                      className="li-img"
+                      onClick={closeCart}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={imgUrl}
+                        alt={`${prod.name} ${colorway.n}`}
+                        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                      />
+                    </Link>
                     <div>
-                      <div className="flex items-start justify-between">
-                        <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
-                          {item.brand}
-                        </span>
-                        <button
-                          onClick={() => onRemoveItem(item.variantId)}
-                          className="text-neutral-400 hover:text-rose-600 transition"
-                          aria-label="Remove item"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                      <h4 className="text-xs font-bold text-neutral-900 line-clamp-1">{item.name}</h4>
-                      <p className="text-[11px] text-neutral-500 mt-0.5">
-                        Size: {item.size} • Color: {item.color}
+                      <h3 style={{ margin: "0 0 2px" }}>{prod.name}</h3>
+                      <p style={{ margin: "0 0 2px", color: "var(--muted)", fontSize: "14px" }}>
+                        {prod.brand}
                       </p>
-                    </div>
-
-                    <div className="flex items-center justify-between mt-2">
-                      {/* Quantity Stepper */}
-                      <div className="flex items-center border border-neutral-200 rounded-xl bg-neutral-50">
+                      <p style={{ margin: "0 0 8px", fontSize: "14px" }}>
+                        {colorway.n}, UK {item.size}
+                      </p>
+                      <div className="qty" aria-label="Quantity">
                         <button
-                          onClick={() => onUpdateQty(item.variantId, -1)}
-                          className="p-1 text-neutral-600 hover:text-black"
+                          onClick={() => updateQty(item.slug, item.ci, item.size, item.qty - 1)}
                           aria-label="Decrease quantity"
                         >
-                          <Minus className="w-3.5 h-3.5" />
+                          −
                         </button>
-                        <span className="px-2 text-xs font-bold">{item.quantity}</span>
+                        <output>{item.qty}</output>
                         <button
-                          onClick={() => onUpdateQty(item.variantId, 1)}
-                          className="p-1 text-neutral-600 hover:text-black"
+                          onClick={() => {
+                            if (item.qty < maxStock && item.qty < 5) {
+                              updateQty(item.slug, item.ci, item.size, item.qty + 1);
+                            }
+                          }}
+                          disabled={item.qty >= maxStock || item.qty >= 5}
                           aria-label="Increase quantity"
                         >
-                          <Plus className="w-3.5 h-3.5" />
+                          +
                         </button>
                       </div>
-
-                      <div className="text-right">
-                        <span className="text-sm font-black text-neutral-950">
-                          {formatINR(item.unitPricePaise * item.quantity)}
-                        </span>
-                        {item.unitMrpPaise > item.unitPricePaise && (
-                          <span className="text-[10px] text-neutral-400 line-through block">
-                            {formatINR(item.unitMrpPaise * item.quantity)}
-                          </span>
-                        )}
-                      </div>
+                    </div>
+                    <div className="li-right">
+                      <b>{formatINR(prod.price * item.qty)}</b>
+                      {prod.mrp > prod.price && (
+                        <s style={{ color: "var(--muted)", fontSize: "13px" }}>
+                          {formatINR(prod.mrp * item.qty)}
+                        </s>
+                      )}
+                      <button
+                        className="linkbtn"
+                        onClick={() => removeFromCart(item.slug, item.ci, item.size)}
+                        style={{ marginTop: "auto" }}
+                      >
+                        Remove
+                      </button>
                     </div>
                   </div>
-                </div>
-              ))
-            )}
-          </div>
+                );
+              })}
+            </div>
 
-          {/* Drawer Footer & Checkout */}
-          {items.length > 0 && (
-            <div className="p-6 border-t border-neutral-200 bg-neutral-50 space-y-4">
-              {/* Coupon Form */}
-              <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                <div className="relative flex-1">
-                  <Tag className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value)}
-                    placeholder="Enter coupon (e.g. XTREME10)"
-                    className="w-full bg-white border border-neutral-300 rounded-xl pl-9 pr-3 py-2 text-xs uppercase font-semibold focus:outline-none focus:ring-1 focus:ring-black"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-neutral-900 text-white text-xs font-bold rounded-xl hover:bg-neutral-800 transition"
-                >
-                  Apply
-                </button>
-              </form>
-              {couponApplied && (
-                <div className="text-xs text-emerald-600 font-bold flex items-center justify-between">
-                  <span>Coupon XTREME10 applied! (10% OFF)</span>
-                  <button onClick={() => setCouponApplied(false)} className="underline text-neutral-500">
-                    Remove
-                  </button>
+            <div className="drawer-foot">
+              <div className="sum-row">
+                <span>Subtotal</span>
+                <span>{formatINR(cartTotals.sub)}</span>
+              </div>
+              {cartTotals.couponDiscount > 0 && (
+                <div className="sum-row" style={{ color: "var(--ok)" }}>
+                  <span>Coupon XTREME10 (10% off)</span>
+                  <span>−{formatINR(cartTotals.couponDiscount)}</span>
                 </div>
               )}
-              {couponError && <p className="text-xs text-rose-600 font-medium">{couponError}</p>}
-
-              {/* Price Breakdown */}
-              <div className="space-y-1.5 text-xs text-neutral-600 border-t border-neutral-200 pt-3">
-                <div className="flex justify-between">
-                  <span>Item Subtotal</span>
-                  <span className="font-semibold text-neutral-900">{formatINR(subtotalPaise)}</span>
-                </div>
-                {couponDiscountPaise > 0 && (
-                  <div className="flex justify-between text-emerald-600 font-semibold">
-                    <span>Coupon Discount</span>
-                    <span>- {formatINR(couponDiscountPaise)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between">
-                  <span>Estimated Shipping</span>
-                  <span className="font-semibold text-neutral-900">
-                    {shippingPaise === 0 ? "FREE" : formatINR(shippingPaise)}
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm font-black text-neutral-950 border-t border-neutral-200 pt-2">
-                  <span>Total Payable</span>
-                  <span>{formatINR(grandTotalPaise)}</span>
-                </div>
+              <div className="sum-row">
+                <span>Delivery</span>
+                <span>{cartTotals.shipping ? formatINR(cartTotals.shipping) : "Free"}</span>
               </div>
-
-              {/* Checkout Button */}
-              <button
-                onClick={() => alert("Proceeding to Razorpay / COD Secure Checkout flow...")}
-                className="w-full py-4 bg-amber-500 hover:bg-amber-400 text-neutral-950 font-black rounded-2xl transition flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 text-sm"
+              <div className="sum-row total">
+                <span>Total</span>
+                <span>{formatINR(cartTotals.total)}</span>
+              </div>
+              <Link
+                href="/checkout"
+                className="btn block"
+                onClick={closeCart}
+                style={{ marginTop: "12px" }}
               >
-                <span>Proceed to Checkout</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+                Proceed to Checkout
+              </Link>
+              {totalSavings > 0 && (
+                <p
+                  style={{
+                    margin: "8px 0 0",
+                    textAlign: "center",
+                    fontSize: "13px",
+                    color: "var(--muted)",
+                  }}
+                >
+                  You saved {formatINR(totalSavings)} on MRP
+                </p>
+              )}
             </div>
-          )}
-        </div>
-      </div>
-    </div>
+          </>
+        ) : (
+          <div className="drawer-empty" style={{ padding: "48px 24px", textAlign: "center" }}>
+            <p style={{ fontSize: "20px", fontWeight: 700, margin: "0 0 8px" }}>
+              Your bag is empty
+            </p>
+            <p style={{ color: "var(--muted)", margin: "0 0 24px" }}>
+              Pick a pair from our shelves and it’ll show up here.
+            </p>
+            <Link
+              href="/#shelf"
+              className="btn"
+              onClick={closeCart}
+            >
+              Browse shoes
+            </Link>
+          </div>
+        )}
+      </aside>
+    </>
   );
 }
